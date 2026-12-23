@@ -7,7 +7,7 @@ val modId = "barrelextender"
 val mcVersion = sc.current.version
 
 group = "com.antarip.barrelextender"
-version = "1.0.0+mc$mcVersion"
+version = "1.0.2+mc$mcVersion"
 
 repositories {
     maven("https://maven.fabricmc.net/")
@@ -15,6 +15,7 @@ repositories {
 }
 
 val fabricApiVersions = mapOf(
+    "26.4.1" to "0.170.0+26.4.1",
     "26.3" to "0.161.0+26.3",
     "26.2" to "0.156.0+26.2",
     "26.1.2" to "0.155.3+26.1.2",
@@ -36,21 +37,23 @@ val mcRange = when (mcVersion) {
     "26.1.2" -> ">=26.1 <26.2"
     "26.2" -> "26.2"
     "26.3" -> "26.3"
+    "26.4.1" -> ">=26.4 <26.5"
     else -> mcVersion
 }
 
 val outputBaseName = when (mcVersion) {
-    "1.20.1" -> "$modId-fabric-mc1.20.0-1.20.4-1.0.0"
-    "1.20.6" -> "$modId-fabric-mc1.20.5-1.20.6-1.0.0"
-    "1.21.11" -> "$modId-fabric-mc1.21x-1.0.0"
-    "26.1.2" -> "$modId-fabric-mc26.1x-1.0.0"
-    "26.2" -> "$modId-26.2-1.0.0+mc26.2"
-    "26.3" -> "$modId-26.3-1.0.0+mc26.3"
+    "1.20.1" -> "$modId-fabric-mc1.20.0-1.20.4-1.0.2"
+    "1.20.6" -> "$modId-fabric-mc1.20.5-1.20.6-1.0.2"
+    "1.21.11" -> "$modId-fabric-mc1.21x-1.0.2"
+    "26.1.2" -> "$modId-fabric-mc26.1x-1.0.2"
+    "26.2" -> "$modId-26.2-1.0.2+mc26.2"
+    "26.3" -> "$modId-26.3-1.0.2+mc26.3"
+    "26.4.1" -> "$modId-26.4.1-1.0.2+mc26.4.1"
     else -> "$modId-$mcVersion"
 }
 
 base {
-    archivesName.set(outputBaseName)
+    archivesName.set("$modId-$mcVersion")
 }
 
 loom {
@@ -64,13 +67,18 @@ loom {
 dependencies {
     minecraft("com.mojang:minecraft:$mcVersion")
     loomx.applyMojangMappings()
-    modImplementation("net.fabricmc:fabric-loader:0.19.5")
-    modImplementation("net.fabricmc.fabric-api:fabric-api:${fabricApiVersions[mcVersion] ?: "0.161.0+26.3"}")
+    modImplementation("net.fabricmc:fabric-loader:0.20.1")
+    modImplementation("net.fabricmc.fabric-api:fabric-api:${fabricApiVersions[mcVersion] ?: "0.170.0+26.4.1"}")
 }
 
 tasks.processResources {
     inputs.property("version", project.version)
     inputs.property("minecraft_version", mcRange)
+    val mixinJavaLevel = if (javaVersion == 17) "JAVA_17" else "JAVA_21"
+    inputs.property("mixin_java_level", mixinJavaLevel)
+    filesMatching("barrelextender.mixins.json") {
+        expand("mixin_java_level" to mixinJavaLevel)
+    }
     filesMatching("fabric.mod.json") {
         expand(
             "version" to project.version,

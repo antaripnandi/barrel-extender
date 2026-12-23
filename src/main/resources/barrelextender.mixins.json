@@ -1,7 +1,7 @@
 {
   "required": true,
   "package": "com.antarip.barrelextender.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "${mixin_java_level}",
   "mixins": [
     "BarrelBlockEntityMixin"
   ],
